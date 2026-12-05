@@ -104,6 +104,20 @@ class HamperOrderDrawer extends HTMLElement {
     errEl.style.display = "none";
   }
 
+  updateDistrictRestriction_() {
+    const selectEl = this.shadowRoot.querySelector("#deliveryDistrict");
+    const warningEl = this.shadowRoot.querySelector("#districtWarning");
+    const submitBtn = this.shadowRoot.querySelector(".submit-btn");
+    if (!selectEl || !warningEl || !submitBtn) return;
+
+    const district = selectEl.value;
+    const isOtherDistrict = district !== "" && district !== "Kannur";
+
+    warningEl.style.display = isOtherDistrict ? "block" : "none";
+    submitBtn.style.display = isOtherDistrict ? "none" : "";
+    submitBtn.disabled = isOtherDistrict;
+  }
+
   async handleSubmit(e) {
     e.preventDefault();
     const form = e.target;
@@ -114,6 +128,17 @@ class HamperOrderDrawer extends HTMLElement {
       window.HAMPER_CONFIG && window.HAMPER_CONFIG.GOOGLE_SHEET_WEB_APP_URL;
 
     this.clearLimitError_();
+
+    const deliveryDistrict = form.deliveryDistrict
+      ? form.deliveryDistrict.value
+      : "";
+    if (deliveryDistrict !== "Kannur") {
+      this.updateDistrictRestriction_();
+      if (deliveryDistrict === "") {
+        this.showLimitError_(t.districtError);
+      }
+      return;
+    }
 
     if (photoPicker && typeof photoPicker.validateSize === "function") {
       const check = photoPicker.validateSize();
@@ -151,10 +176,10 @@ class HamperOrderDrawer extends HTMLElement {
         photoPicker && typeof photoPicker.getCompressedPhoto === "function"
           ? await photoPicker.getCompressedPhoto(hamperId)
           : {
-              greetingPhotoBase64: "",
-              greetingPhotoName: "",
-              greetingPhotoMimeType: "",
-            };
+            greetingPhotoBase64: "",
+            greetingPhotoName: "",
+            greetingPhotoMimeType: "",
+          };
 
       const hamperName =
         this.lang === "ml"
@@ -179,6 +204,7 @@ class HamperOrderDrawer extends HTMLElement {
         customerNote,
         customerName,
         whatsappNumber,
+        deliveryDistrict,
         deliveryAddress,
         landmark,
         deliveryContactPhone,
@@ -206,6 +232,7 @@ class HamperOrderDrawer extends HTMLElement {
       }
 
       this.updateTexts();
+      this.updateDistrictRestriction_();
       this.close();
 
       this.dispatchEvent(
@@ -228,8 +255,8 @@ class HamperOrderDrawer extends HTMLElement {
           : "Sorry, there was an error submitting your order. Please try again.",
       );
     } finally {
-      submitBtn.disabled = false;
       submitBtn.textContent = this.translations.submit_btn;
+      this.updateDistrictRestriction_();
     }
   }
 
@@ -238,6 +265,11 @@ class HamperOrderDrawer extends HTMLElement {
     const root = this.shadowRoot;
     if (!root || !t.form_heading) return;
 
+    root.querySelector('[data-t="districtLabel"]').textContent =
+      t.districtLabel;
+    root.querySelector('#deliveryDistrict option[value=""]').textContent =
+      t.districtPlaceholder;
+    root.querySelector("#districtWarning").textContent = t.districtError;
     root.querySelector('[data-t="form_heading"]').textContent = t.form_heading;
     root.querySelector('[data-t="name_label"]').textContent = t.name_label;
     root.querySelector('input[name="customerName"]').placeholder = t.name_ph;
@@ -317,7 +349,7 @@ class HamperOrderDrawer extends HTMLElement {
           font-weight: 600;
         }
 
-        input, textarea {
+        input, textarea, select {
           display: block;
           width: 100%;
           max-width: 100%;
@@ -336,9 +368,32 @@ class HamperOrderDrawer extends HTMLElement {
           color: rgba(214, 228, 221, 0.5);
         }
 
-        input:focus, textarea:focus {
+        input:focus, textarea:focus, select:focus {
           border-color: #f4d06f;
           background: rgba(255, 255, 255, 0.12);
+        }
+
+        select {
+          color-scheme: dark;
+          cursor: pointer;
+        }
+
+        select option {
+          background-color: #0b2e1e;
+          color: #fffdf9;
+        }
+
+        .district-warning {
+          display: none;
+          background: rgba(255, 89, 100, 0.16);
+          border: 1px solid #ff5964;
+          color: #ffd6da;
+          border-radius: 10px;
+          padding: 8px 12px;
+          margin-top: 8px;
+          font-size: 0.84rem;
+          font-weight: 600;
+          line-height: 1.4;
         }
 
         textarea {
@@ -390,6 +445,31 @@ class HamperOrderDrawer extends HTMLElement {
           <hamper-complimentary-box complimentary-type="${this.complimentaryType}"></hamper-complimentary-box>
 
           <form class="order-form">
+            <div class="field">
+              <label class="field-label" for="deliveryDistrict" data-t="districtLabel">${t.districtLabel}</label>
+              <select id="deliveryDistrict" name="deliveryDistrict" required>
+                <option value="">${t.districtPlaceholder}</option>
+                <option value="Kannur">Kannur (കണ്ണൂർ)</option>
+                <option value="Kasaragod">Kasaragod (കാസർഗോഡ്)</option>
+                <option value="Wayanad">Wayanad (വയനാട്)</option>
+                <option value="Kozhikode">Kozhikode (കോഴിക്കോട്)</option>
+                <option value="Malappuram">Malappuram (മലപ്പുറം)</option>
+                <option value="Palakkad">Palakkad (പാലക്കാട്)</option>
+                <option value="Thrissur">Thrissur (തൃശ്ശൂർ)</option>
+                <option value="Ernakulam">Ernakulam (എറണാകുളം)</option>
+                <option value="Idukki">Idukki (ഇടുക്കി)</option>
+                <option value="Kottayam">Kottayam (കോട്ടയം)</option>
+                <option value="Alappuzha">Alappuzha (ആലപ്പുഴ)</option>
+                <option value="Pathanamthitta">Pathanamthitta (പത്തനംതിട്ട)</option>
+                <option value="Kollam">Kollam (കൊല്ലം)</option>
+                <option value="Thiruvananthapuram">Thiruvananthapuram (തിരുവനന്തപുരം)</option>
+                <option value="Outside Kerala">Outside Kerala (കേരളത്തിന് പുറത്ത്)</option>
+              </select>
+              <small id="districtWarning" class="district-warning" role="alert">
+                ${t.districtError}
+              </small>
+            </div>
+
             <div class="form-title" data-t="form_heading">${t.form_heading}</div>
 
             <div class="field">
@@ -434,8 +514,14 @@ class HamperOrderDrawer extends HTMLElement {
     `;
 
     this.shadowRoot
+      .querySelector("#deliveryDistrict")
+      .addEventListener("change", () => this.updateDistrictRestriction_());
+
+    this.shadowRoot
       .querySelector(".order-form")
       .addEventListener("submit", (e) => this.handleSubmit(e));
+
+    this.updateDistrictRestriction_();
   }
 }
 

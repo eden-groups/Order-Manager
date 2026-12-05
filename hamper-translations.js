@@ -92,6 +92,9 @@ window.HAMPER_TRANSLATIONS = {
     card3_surprise: "A cute little surprise tucked inside for you.",
     iritty_notice: "Orders accepted within a 20 km radius of Iritty.",
     order_btn: "Order Now",
+    districtLabel: "Delivery District *",
+    districtPlaceholder: "-- Select District --",
+    districtError: "Sorry, we currently deliver only within Kannur district.",
   },
   ml: {
     // Under ml:
@@ -185,5 +188,9 @@ window.HAMPER_TRANSLATIONS = {
     iritty_notice:
       "ഇരിട്ടിയിൽ നിന്ന് 20 കി.മീ ചുറ്റളവിലുള്ള ഓർഡറുകൾ സ്വീകരിക്കുന്നതാണ്.",
     order_btn: "ഓർഡർ ചെയ്യുക",
+    districtLabel: "ഡെലിവറി ജില്ല *",
+    districtPlaceholder: "-- ജില്ല തിരഞ്ഞെടുക്കുക --",
+    districtError:
+      "ക്ഷമിക്കണം, നിലവിൽ കണ്ണൂർ ജില്ലയിൽ മാത്രമേ ഡെലിവറി ലഭ്യമുള്ളൂ.",
   },
 };
