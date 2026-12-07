@@ -449,7 +449,7 @@ class HamperOrderDrawer extends HTMLElement {
               <label class="field-label" for="deliveryDistrict" data-t="districtLabel">${t.districtLabel}</label>
               <select id="deliveryDistrict" name="deliveryDistrict" required>
                 <option value="">${t.districtPlaceholder}</option>
-                <option value="Kannur">Kannur (കണ്ണൂർ)</option>
+                <option value="Kannur" selected>Kannur (കണ്ണൂർ)</option>
                 <option value="Kasaragod">Kasaragod (കാസർഗോഡ്)</option>
                 <option value="Wayanad">Wayanad (വയനാട്)</option>
                 <option value="Kozhikode">Kozhikode (കോഴിക്കോട്)</option>
